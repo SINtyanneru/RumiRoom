@@ -26,8 +26,8 @@ RCKとは、「瑠海の作った規格」の略です。
 
 わたしとしては、サブエージェントに変換させた上で読むことを推奨します。
 
-|名称|最新バージョン|バージョン一覧|廃止済み？|
-|---|---|---|---|
+|名称|概要|最新バージョン|バージョン一覧|廃止済み？|
+|---|---|---|---|---|
 <?php
 $stmt = $sql->prepare("SELECT * FROM `RCK_ARTICLE` ORDER BY `ID` DESC;");
 $stmt->execute();
@@ -41,6 +41,8 @@ foreach ($article_list as $article) {
 
 	echo "|";
 	echo "RCK-".$article["ID"];
+	echo "|";
+	echo $article["TITLE"];
 	echo "|";
 	echo "[".$latest_version["VERSION"]."](https://rck.rumi-room.net/LLM/view.php?RCK=".$article["ID"]."&V=".$latest_version["ID"].")";
 	echo "|";
