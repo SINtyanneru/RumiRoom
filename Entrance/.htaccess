@@ -1,23 +1,23 @@
 RewriteEngine On
 
 #---------------リダイレクト---------------
-#rumi-room.net/etc → etc.rumi-room.net
-RewriteRule ^etc/?(.*)$ https://etc.rumi-room.net/$1 [R=308,L]
+#rumi-room.jp/etc → etc.rumi-room.jp
+RewriteRule ^etc/?(.*)$ https://etc.rumi-room.jp/$1 [R=308,L]
 
-#rumi-room.net/Blog → blog.rumi-room.net
-RewriteRule ^Blog/?(.*)$ https://blog.rumi-room.net/$1 [R=308,L]
+#rumi-room.jp/Blog → blog.rumi-room.jp
+RewriteRule ^Blog/?(.*)$ https://blog.rumi-room.jp/$1 [R=308,L]
 
-#rumi-room.net/SINch/prof.html → rumi-room.net/profile.html
-RewriteRule ^SINch/prof.html$ https://rumi-room.net/profile.html [R=308,L]
+#rumi-room.jp/SINch/prof.html → rumi-room.jp/profile.html
+RewriteRule ^SINch/prof.html$ https://rumi-room.jp/profile.html [R=308,L]
 
-#rumi-room.net/SINch/policy.html → rumi-room.net/policy.html
-RewriteRule ^SINch/policy.html$ https://rumi-room.net/policy.html [R=308,L]
+#rumi-room.jp/SINch/policy.html → rumi-room.jp/policy.html
+RewriteRule ^SINch/policy.html$ https://rumi-room.jp/policy.html [R=308,L]
 
-#rumi-room.net/rumiart/dairi → rumi-room.net/art/shiryou.html
-RewriteRule ^rumiart/dairi https://rumi-room.net/art/shiryou.html [R=308,L]
+#rumi-room.jp/rumiart/dairi → rumi-room.jp/art/shiryou.html
+RewriteRule ^rumiart/dairi https://rumi-room.jp/art/shiryou.html [R=308,L]
 
-#rumi-room.net/rumiart → rumi-room.net/art
-RewriteRule ^rumiart https://rumi-room.net/art [R=308,L]
+#rumi-room.jp/rumiart → rumi-room.jp/art
+RewriteRule ^rumiart https://rumi-room.jp/art [R=308,L]
 
 #---------------ルート変更(main.phpへ)---------------
 RewriteCond %{REQUEST_FILENAME} !-f

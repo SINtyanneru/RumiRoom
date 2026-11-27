@@ -13,7 +13,7 @@ $document_title = $article["TITLE"];
 $document_text = "";
 $document_description = $article["TITLE"];
 
-$thumbnail_url = "https://blog.rumi-room.net/thumbnail.php?ID=".$article["ID"];
+$thumbnail_url = "https://blog.rumi-room.jp/thumbnail.php?ID=".$article["ID"];
 
 ob_start();
 

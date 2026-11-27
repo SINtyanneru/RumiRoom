@@ -36,9 +36,9 @@ require_once(__DIR__."/../path.php");
 <DIV>
 	<?php
 		$forwarded = $_SERVER["HTTP_FORWARDED"];
-		$url = "http://mpd.rumi-room.net/winamp.png";
+		$url = "http://mpd.rumi-room.jp/winamp.png";
 		if (str_contains($forwarded, "https")) {
-			$url = "https://mpd.rumi-room.net/winamp.png";
+			$url = "https://mpd.rumi-room.jp/winamp.png";
 		}
 	?>
 	るみが今聞いてる曲↓<BR>
@@ -52,5 +52,5 @@ require_once(__DIR__."/../path.php");
 	<A HREF="https://github.com/darealshinji/haiku-icons">HaikuOSﾌﾟﾛｼﾞｪｸﾄのｱｲｺﾝをPNG化した物</A>を使用しています。<BR>
 	「/」に置いてあるｷｬﾗｸﾀｰはﾄﾘｯｶﾙから拝借しています。<BR>
 	背景素材は弊サイト運営者の自作です。<BR>
-	©2020 rumi-room.net<BR>
+	©2020 rumi-room.jp<BR>
 </DIV>

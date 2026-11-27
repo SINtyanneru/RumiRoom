@@ -14,8 +14,8 @@ require_once(__DIR__."/../../ruby.php");
 		<H1><IMG SRC="/Asset/Haiku/png/32x32/App_Tracker.png" ALT="HaikuOS アプリトラッカー">るみさんのお<?=ruby("部屋", "へや")?>へようこそ</H1>
 		<A HREF="/profile.html" TARGET="_parent"><?=ruby("瑠海", "るみ")?></A>(<A HREF="https://八木伸梧.com/" TARGET="_parent"><?=ruby("八木瑠海伸梧", "やぎるみしんご")?></A>)の<?=ruby("個人", "こじん")?>サイトです。<BR>
 		<BR>
-		<?=ruby("何", "なに")?>をやってる<?=ruby("人", "ひと")?>なのかは、<A HREF="https://portfolio.rumi-room.net/" TARGET="_parent">ポートフォリオ</A>を<?=ruby("見", "み")?>ればわかると<?=ruby("思", "お")?>うけど、<BR>
-		<?=ruby("他", "ほか")?>の<?=ruby("活動", "かつどう")?>も<?=ruby("知", "し")?>りたい<?=ruby("人", "ひと")?>は<A HREF="https://dev.rumi-room.net" TARGET="_parent">るみさんの<?=ruby("開発部屋", "かいはつべや")?></A>もご<?=ruby("覧", "らん")?>くださいまし。<BR>
+		<?=ruby("何", "なに")?>をやってる<?=ruby("人", "ひと")?>なのかは、<A HREF="https://portfolio.rumi-room.jp/" TARGET="_parent">ポートフォリオ</A>を<?=ruby("見", "み")?>ればわかると<?=ruby("思", "お")?>うけど、<BR>
+		<?=ruby("他", "ほか")?>の<?=ruby("活動", "かつどう")?>も<?=ruby("知", "し")?>りたい<?=ruby("人", "ひと")?>は<A HREF="https://dev.rumi-room.jp" TARGET="_parent">るみさんの<?=ruby("開発部屋", "かいはつべや")?></A>もご<?=ruby("覧", "らん")?>くださいまし。<BR>
 	</DIV>
 </DIV>
 
@@ -45,7 +45,7 @@ require_once(__DIR__."/../../ruby.php");
 	このサイトのソースコードも<?=ruby("大文字", "おおもじ")?>HTMLになっています。<BR>
 	<?=ruby("見", "み")?>た<?=ruby("目", "め")?>からして<?=ruby("古", "ふる")?>めかしいですねぇ<BR>
 	あ、<?=ruby("別", "べつ")?>にモダンなサイトが<?=ruby("作", "つく")?>れないわけじゃないですよ。<BR>
-	たぶん<A TARGET="_parent" HREF="https://etc.rumi-room.net/"><?=ruby("物置部屋", "ものおきべや")?></A>あたりに<?=ruby("転", "ころ")?>がってるんじゃないですかね？<BR>
+	たぶん<A TARGET="_parent" HREF="https://etc.rumi-room.jp/"><?=ruby("物置部屋", "ものおきべや")?></A>あたりに<?=ruby("転", "ころ")?>がってるんじゃないですかね？<BR>
 	<BR>
 	たまにマウスカーソルを<?=ruby("翳", "かざ")?>すとなにか<?=ruby("出", "で")?>ることがありますが、<?=ruby("明", "あき")?>らかに<A HREF="https://www7a.biglobe.ne.jp/~naopy/">Naopy</A>さんのパクリです(すまんかった)<BR>
 	<BR>

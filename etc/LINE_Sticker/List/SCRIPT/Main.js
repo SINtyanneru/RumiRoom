@@ -13,7 +13,7 @@ function STICKER_INFO_DRAW(THUMBNAIL, TITLE, AUTHOR, ID){
 function CPI(id){
 	//navigator.clipboardが使えるか判定する
 	if (navigator.clipboard) {
-		navigator.clipboard.writeText("https://rumi-room.net/etc/LINE_Sticker/image.gif?ID=" + id).then(() => {
+		navigator.clipboard.writeText("https://rumi-room.jp/etc/LINE_Sticker/image.gif?ID=" + id).then(() => {
 			//成功
 			MSG_BOX(id + "をクリップボードに書いた！")
 		})

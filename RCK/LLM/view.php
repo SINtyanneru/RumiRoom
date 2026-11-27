@@ -6,7 +6,7 @@ if (isset($_GET["RCK"]) == false || isset($_GET["V"]) == false) {
 	# RCK LLM向けページ
 	エラーです。URLパラメーターに`RCK`と`V`が必要ですが、ありませんでした。
 
-	[LLM向けページトップ(https://rck.rumi-room.net/LLM/)から参照してください。
+	[LLM向けページトップ(https://rck.rumi-room.jp/LLM/)から参照してください。
 	<?php
 	exit;
 }
@@ -28,7 +28,7 @@ if ($article == false || $version == false) {
 # RCK LLM向けページ
 エラーです。指定された規格書が見つかりませんでした。
 
-[LLM向けページトップ(https://rck.rumi-room.net/LLM/)から参照してください。
+[LLM向けページトップ(https://rck.rumi-room.jp/LLM/)から参照してください。
 	<?php
 }
 ?>

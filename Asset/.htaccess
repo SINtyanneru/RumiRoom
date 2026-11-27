@@ -2,4 +2,4 @@ RewriteEngine On
 
 #---------------リダイレクト---------------
 #バナー
-RewriteRule ^rumisan_room/BANNR.png https://rumi-room.net/Asset/bannar/v1.png [R=308,L]
+RewriteRule ^rumisan_room/BANNR.png https://rumi-room.jp/Asset/bannar/v1.png [R=308,L]

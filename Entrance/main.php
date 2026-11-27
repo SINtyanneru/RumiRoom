@@ -43,16 +43,16 @@ page_add(new Page("/art", __DIR__."/page/art/index.php", "代理", "#るみあ�
 page_add(new Page("/art/view.php", __DIR__."/page/art/view.php", "代理", "#るみあーと", false, null));
 
 //ブログ
-page_add(new Page("https://blog.rumi-room.net/", null, "ブログ", "", true, "App_StyledEdit"));
+page_add(new Page("https://blog.rumi-room.jp/", null, "ブログ", "", true, "App_StyledEdit"));
 
 //ラボ
-page_add(new Page("https://dev.rumi-room.net/", null, "ラボ", "", true, "Folder_prefs"));
+page_add(new Page("https://dev.rumi-room.jp/", null, "ラボ", "", true, "Folder_prefs"));
 
 //物置部屋
-page_add(new Page("https://etc.rumi-room.net/", null, "物置部屋", "", true, "App_HaikuDepot"));
+page_add(new Page("https://etc.rumi-room.jp/", null, "物置部屋", "", true, "App_HaikuDepot"));
 
 //インターネット老人会 愛媛支部
-page_add(new Page("https://rozhin.rumi-room.net/", null, "インターネット老人会 愛媛支部", "", true, "Misc_R.I.P"));
+page_add(new Page("https://rozhin.rumi-room.jp/", null, "インターネット老人会 愛媛支部", "", true, "Misc_R.I.P"));
 
 //お布施
 page_add(new Page("/ohuse.html", __DIR__."/page/ohuse.html", "支援", "", true, "App_Finance"));

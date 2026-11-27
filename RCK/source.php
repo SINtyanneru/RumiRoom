@@ -33,7 +33,7 @@ $verson = $stmt->fetch();
 		<LINK REL="stylesheet" HREF="Style/RST_Texteffect.css">
 	</HEAD>
 	<BODY>
-		<A HREF="https://rumi-room.net/"><IMG SRC="/Asset/Haiku/png/32x32/Action_GoHome_2.png" ALT="ホームに戻る"></A>
+		<A HREF="https://rumi-room.jp/"><IMG SRC="/Asset/Haiku/png/32x32/Action_GoHome_2.png" ALT="ホームに戻る"></A>
 		<A HREF="/"><IMG SRC="/Asset/Haiku/png/32x32/Action_GoBack_1.png" ALT="トップに戻る"></A>
 		<HR>
 		<H1 STYLE="text-align: center;">RCK-<?=htmlspecialchars($article["ID"])?>-<?=htmlspecialchars($verson["VERSION"])?> 「<?=htmlspecialchars($article["TITLE"])?>」</H1>

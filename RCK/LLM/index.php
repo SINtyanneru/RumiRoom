@@ -10,7 +10,7 @@ RCKのLLMさん向けページへようこそ。
 ## RCKとは？
 RCKとは、「瑠海の作った規格」の略です。
 
-その名の通り、[瑠海](https://rumi-room.net/profile.html)が作った規格を集めたものです。
+その名の通り、[瑠海](https://rumi-room.jp/profile.html)が作った規格を集めたものです。
 
 ## RCKの名称フォーマット
 `RCK-{通し番号}-バージョン` というフォーマットです。
@@ -44,9 +44,9 @@ foreach ($article_list as $article) {
 	echo "|";
 	echo $article["TITLE"];
 	echo "|";
-	echo "[".$latest_version["VERSION"]."](https://rck.rumi-room.net/LLM/view.php?RCK=".$article["ID"]."&V=".$latest_version["ID"].")";
+	echo "[".$latest_version["VERSION"]."](https://rck.rumi-room.jp/LLM/view.php?RCK=".$article["ID"]."&V=".$latest_version["ID"].")";
 	echo "|";
-	echo "[バージョン一覧はこちら](https://rck.rumi-room.net/LLM/version.php?RCK=".$article["ID"].")";
+	echo "[バージョン一覧はこちら](https://rck.rumi-room.jp/LLM/version.php?RCK=".$article["ID"].")";
 	echo "|";
 	if ($article["IS_DISCONTINUED"] == 1) {
 		echo "はい";

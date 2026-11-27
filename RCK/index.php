@@ -10,7 +10,7 @@ require_once(__DIR__."/../lib/SizeiB/convert_byte.php");
 	<BODY>
 		<H1>Index of /RCK</H1>
 
-		<A HREF="https://rumi-room.net/"><IMG SRC="/Asset/Haiku/png/32x32/Action_GoHome_2.png" ALT="ホームに戻る"></A>
+		<A HREF="https://rumi-room.jp/"><IMG SRC="/Asset/Haiku/png/32x32/Action_GoHome_2.png" ALT="ホームに戻る"></A>
 
 		<A HREF="LLM/">LLMの方はこちら</A>
 

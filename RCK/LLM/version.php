@@ -13,7 +13,7 @@ $version_list = $stmt->fetchAll();
 foreach ($version_list as $version) {
 	echo "- ";
 	echo "[".$version["VERSION"]."]";
-	echo "(https://rck.rumi-room.net/LLM/view.php?RCK=".$_GET["RCK"]."&V=".$version["ID"].")";
+	echo "(https://rck.rumi-room.jp/LLM/view.php?RCK=".$_GET["RCK"]."&V=".$version["ID"].")";
 	echo "\n";
 }
 ?>

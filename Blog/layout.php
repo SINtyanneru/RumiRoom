@@ -81,7 +81,7 @@
 
 			<!--ボタン類-->
 			<DIV>
-				<A HREF="https://rumi-room.net/"><IMG SRC="/Asset/Haiku/png/32x32/Action_GoHome_2.png"></A>
+				<A HREF="https://rumi-room.jp/"><IMG SRC="/Asset/Haiku/png/32x32/Action_GoHome_2.png"></A>
 
 				<A HREF="RSS.php"><IMG SRC="/Asset/Haiku/png/32x32/File_RSS_Feed.png"></A>
 

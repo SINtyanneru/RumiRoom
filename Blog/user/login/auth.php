@@ -24,7 +24,7 @@ if ($auth_data["MODE"] == "RSV") {
 				"TYPE" => "RSV",
 				"TOKEN" => $auth_data["TOKEN"]
 			]
-		)), time() + 60 * 60 * 24 * 365 * 10, "/", "blog.rumi-room.net", true, true);
+		)), time() + 60 * 60 * 24 * 365 * 10, "/", "blog.rumi-room.jp", true, true);
 
 		header("Location: /user/");
 		exit;
@@ -47,7 +47,7 @@ if ($auth_data["MODE"] == "RSV") {
 				"TYPE" => "RSV",
 				"TOKEN" => $auth_data["TOKEN"]
 			]
-		)), time() + 60 * 60 * 24 * 365 * 10, "/", "blog.rumi-room.net", true, true);
+		)), time() + 60 * 60 * 24 * 365 * 10, "/", "blog.rumi-room.jp", true, true);
 
 		header("Location: /user/");
 	}

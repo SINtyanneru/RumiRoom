@@ -68,6 +68,6 @@ $body = ob_get_clean();
 		<?=$body?>
 
 		<HR>
-		(C) 2026 rumi-room.net
+		(C) 2026 rumi-room.jp
 	</BODY>
 </HTML>

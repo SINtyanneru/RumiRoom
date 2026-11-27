@@ -1,5 +1,5 @@
 User-agent: *
-Sitemap: https://rumi-room.net/sitemap.xml
+Sitemap: https://rumi-room.jp/sitemap.xml
 
 Disallow: /main.php
 Disallow: /menu.php

@@ -121,7 +121,7 @@ function output_html() {
 			$OGP->SET_PAGENAME("LineスタンプをLine以外でも使えるようにするやつ");
 			$OGP->SET_TITLE("");
 			$OGP->SET_DESC("使用しているスタンプは全て購入したものです");
-			$OGP->SET_IMAGE("https://rumi-room.net/etc/LINE_Sticker/thmbnail?ID=".$id."&nama=true");
+			$OGP->SET_IMAGE("https://rumi-room.jp/etc/LINE_Sticker/thmbnail?ID=".$id."&nama=true");
 			$OGP->BUILD();
 			?>
 		</HEAD>
@@ -137,7 +137,7 @@ function output_html() {
 			}
 			?>
 
-			<IMG SRC="<?="https://rumi-room.net/etc/LINE_Sticker/thmbnail?ID=".$id."&nama=true"?>" STYLE="pointer-events: none;">
+			<IMG SRC="<?="https://rumi-room.jp/etc/LINE_Sticker/thmbnail?ID=".$id."&nama=true"?>" STYLE="pointer-events: none;">
 
 			<DIV STYLE="color: red;">※コピーガードを技術的に回避しようとすると捕まるので、頑張って画像をDLしようとするなよ※</DIV>
 		</BODY>
