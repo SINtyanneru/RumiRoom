@@ -12,6 +12,8 @@ require_once(__DIR__."/../lib/SizeiB/convert_byte.php");
 
 		<A HREF="https://rumi-room.net/"><IMG SRC="/Asset/Haiku/png/32x32/Action_GoHome_2.png" ALT="ホームに戻る"></A>
 
+		<A HREF="LLM/">LLMの方はこちら</A>
+
 		<TABLE>
 			<TR>
 				<TH></TH>
