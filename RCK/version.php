@@ -18,7 +18,8 @@ if ($article == false) {
 	exit;
 }
 
-$stmt = $sql->prepare("SELECT `ID`, `VERSION`, LENGTH(`TEXT`) AS `SIZE` FROM `RCK_VERSION` ORDER BY `CREATE_AT` DESC;");
+$stmt = $sql->prepare("SELECT `ID`, `VERSION`, LENGTH(`TEXT`) AS `SIZE` FROM `RCK_VERSION` WHERE `ARTICLE` = :article ORDER BY `CREATE_AT` DESC;");
+$stmt->bindValue(":article", $article["ID"]);
 $stmt->execute();
 $verson_list = $stmt->fetchAll();
 ?>
