@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<HTML LANG="ja">
+<HEAD>
+<META CHARSET="UTF-8">
+<META NAME="viewport" CONTENT="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<TITLE>天皇家系図</TITLE>
+<STYLE>
+	* { box-sizing: border-box; }
+	BODY { margin: 0; background: #f7f4ec; color: #22262b; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+	#header { position: fixed; top: 0; left: 0; right: 0; padding: 10px 16px; background: rgba(247,244,236,0.92); border-bottom: 1px solid #ddd5c2; z-index: 10; display: flex; gap: 16px; align-items: baseline; }
+	#header H1 { font-size: 18px; margin: 0; font-weight: bold; }
+	#header .sub { font-size: 12px; color: #7a7261; }
+	#header BUTTON { margin-left: auto; background: #fffdf7; color: #22262b; border: 1px solid #c9c0a6; border-radius: 4px; padding: 4px 12px; cursor: pointer; }
+	#header BUTTON.zoom { display: none; margin-left: 0; }
+	#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+	#stage:active { cursor: grabbing; }
+	.node { cursor: pointer; }
+	.node rect { fill: #ffffff; stroke: #000000; stroke-width: 1.2; rx: 6; }
+		.node.current rect { stroke: #000000; stroke-width: 2.6; }
+	.node:hover rect { fill: #eeeeee; }
+	.node text { fill: #22262b; text-anchor: middle; pointer-events: none; }
+	.node .name { font-size: 13px; font-weight: bold; }
+	.node .years { font-size: 9.5px; fill: #7a7261; }
+	.node .era { font-size: 9.5px; fill: #7a7261; }
+	.link { fill: none; stroke: #b9b09a; stroke-width: 1.2; }
+	.plink { fill: none; stroke: #b9b09a; stroke-width: 1.2; stroke-dasharray: 4 3; }
+	#detail { position: fixed; top: 57px; right: 0; width: 300px; max-height: calc(100vh - 57px); overflow-y: auto; background: rgba(255,253,247,0.98); border-left: 1px solid #d8d0ba; padding: 16px; z-index: 10; display: none; }
+	#detail H2 { margin: 0 0 4px 0; font-size: 20px; }
+	#detail .reading { color: #7a7261; font-size: 13px; margin-bottom: 12px; }
+	#detail TABLE { border-collapse: collapse; width: 100%; font-size: 13px; }
+	#detail TH { text-align: left; color: #7a7261; font-weight: normal; padding: 4px 8px 4px 0; white-space: nowrap; vertical-align: top; }
+	#detail TD { padding: 4px 0; }
+	#detail .close { float: right; background: none; border: none; color: #7a7261; font-size: 22px; line-height: 1; min-width: 40px; min-height: 40px; cursor: pointer; }
+	#error { position: fixed; inset: 0; display: none; place-items: center; color: #c0392b; font-size: 14px; padding: 24px; text-align: center; }
+	@media (max-width: 640px) {
+		#header { flex-wrap: wrap; gap: 6px 8px; padding: 8px 10px; align-items: center; }
+		#header H1 { font-size: 16px; }
+		#header .sub { order: 3; width: 100%; font-size: 11px; }
+		#header BUTTON { padding: 9px 13px; font-size: 14px; }
+		#header BUTTON.zoom { display: inline-block; width: 44px; padding: 9px 0; text-align: center; }
+		#detail { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 48vh; max-height: 48dvh; border-left: none; border-top: 1px solid #d8d0ba; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); }
+		#detail H2 { font-size: 18px; }
+	}
+</STYLE>
+</HEAD>
+<BODY>
+<DIV ID="header">
+	<H1>天皇家系図</H1>
+	<SPAN CLASS="sub">上が最新（今上天皇）・下が初代（神武天皇）。ドラッグ／スワイプで移動、ホイール／ピンチで拡大縮小、クリック／タップで詳細</SPAN>
+	<BUTTON ID="fit" TYPE="button">全体表示</BUTTON>
+	<BUTTON ID="now" TYPE="button">今上</BUTTON>
+	<BUTTON ID="zin" CLASS="zoom" TYPE="button">＋</BUTTON>
+	<BUTTON ID="zout" CLASS="zoom" TYPE="button">－</BUTTON>
+</DIV>
+<SVG ID="stage"></SVG>
+<DIV ID="detail"></DIV>
+<DIV ID="error"></DIV>
+<SCRIPT>
+"use strict";
+
+//年を「紀元前660年」「2019年」の形にする
+function year_label(year) {
+	if (year === null || year === undefined) return "";
+	if (year < 0) return "紀元前" + (-year) + "年";
+	return year + "年";
+}
+
+let person_map = new Map();
+let root_list = [];
+
+async function load() {
+	let text;
+	try {
+		const res = await fetch("genealogy.xml");
+		if (!res.ok) throw new Error("HTTP " + res.status);
+		text = await res.text();
+	} catch (e) {
+		const err = document.getElementById("error");
+		err.style.display = "grid";
+		err.textContent = "genealogy.xml を読み込めませんでした。HTTPサーバー経由で開いてください（file:// では読めません）。";
+		return;
+	}
+	const doc = new DOMParser().parseFromString(text, "text/xml");
+	const els = doc.querySelectorAll("PERSON");
+	for (const el of els) {
+		const get = (tag) => {
+			const c = el.querySelector(tag);
+			return c === null ? null : c.textContent;
+		};
+		const year_of = (tag) => {
+			const c = el.querySelector(tag);
+			return c === null ? null : parseInt(c.getAttribute("YEAR"), 10);
+		};
+		const reign_list = [];
+		for (const r of el.querySelectorAll("REIGN")) {
+			const eras = [];
+			for (const e of r.querySelectorAll("ERA")) eras.push(e.textContent);
+			reign_list.push({
+				number: parseInt(r.getAttribute("NUMBER"), 10),
+				from: parseInt(r.getAttribute("FROM"), 10),
+				to: r.getAttribute("TO") === null ? null : parseInt(r.getAttribute("TO"), 10),
+				eras: eras
+			});
+		}
+		const father_el = el.querySelector("FATHER");
+		const mother_el = el.querySelector("MOTHER");
+		const partner_ids = [];
+		for (const q of el.querySelectorAll("PARTNER")) partner_ids.push(q.getAttribute("REF"));
+		const p = {
+			id: el.getAttribute("ID"),
+			name: get("NAME"),
+			reading: get("READING"),
+			wafu: get("WAFU"),
+			imina: get("IMINA"),
+			sex: get("SEX"),
+			birth: year_of("BIRTH"),
+			death: year_of("DEATH"),
+			reign_list: reign_list,
+			father_id: father_el === null ? null : father_el.getAttribute("REF"),
+			mother_id: mother_el === null ? null : mother_el.getAttribute("REF"),
+			partner_ids: partner_ids,
+			note: get("NOTE"),
+			layout_children: [],
+			children_all: []
+		};
+		person_map.set(p.id, p);
+	}
+	//系図上の親は FATHER、無ければ MOTHER
+	const layout_parent = (p) => {
+		if (p.father_id !== null && person_map.has(p.father_id)) return person_map.get(p.father_id);
+		if (p.mother_id !== null && person_map.has(p.mother_id)) return person_map.get(p.mother_id);
+		return null;
+	};
+	//子リストを作る(配置用は系図上の親だけ、表示用は父・母の両方)
+	for (const p of person_map.values()) {
+		const par = layout_parent(p);
+		if (par !== null) par.layout_children.push(p);
+		if (p.father_id !== null && person_map.has(p.father_id)) person_map.get(p.father_id).children_all.push(p);
+		if (p.mother_id !== null && person_map.has(p.mother_id) && p.mother_id !== p.father_id) person_map.get(p.mother_id).children_all.push(p);
+	}
+	//配偶者のうち、系図上の親でも子でもない人はパートナーの隣に置く(木には入れない)
+	const is_candidate = (p) => layout_parent(p) === null && p.layout_children.length === 0 && p.partner_ids.length > 0;
+	const is_placeable = (p) => is_candidate(p) && p.partner_ids.some(pid => {
+		const q = person_map.get(pid);
+		return q !== undefined && !is_candidate(q);
+	});
+	for (const p of person_map.values()) {
+		if (layout_parent(p) === null && !is_placeable(p)) root_list.push(p);
+	}
+	//子は生年順(不明なら代・名前順)に並べる
+	const cmp_child = (a, b) => {
+		const ba = a.birth === null ? Infinity : a.birth;
+		const bb = b.birth === null ? Infinity : b.birth;
+		if (ba !== bb) return ba - bb;
+		const ra = a.reign_list.length > 0 ? Math.min(...a.reign_list.map(r => r.number)) : Infinity;
+		const rb = b.reign_list.length > 0 ? Math.min(...b.reign_list.map(r => r.number)) : Infinity;
+		if (ra !== rb) return ra - rb;
+		return a.name < b.name ? -1 : 1;
+	};
+	for (const p of person_map.values()) {
+		p.layout_children.sort(cmp_child);
+		p.children_all.sort(cmp_child);
+	}
+	//根は子孫の最小の代順に並べる
+	const min_reign_below = (p) => {
+		let m = p.reign_list.length > 0 ? Math.min(...p.reign_list.map(r => r.number)) : Infinity;
+		for (const c of p.layout_children) m = Math.min(m, min_reign_below(c));
+		return m;
+	};
+	root_list.sort((a, b) => {
+		const ra = min_reign_below(a), rb = min_reign_below(b);
+		if (ra !== rb) return ra - rb;
+		const ba = a.birth === null ? Infinity : a.birth;
+		const bb = b.birth === null ? Infinity : b.birth;
+		if (ba !== bb) return ba - bb;
+		return a.name < b.name ? -1 : 1;
+	});
+
+	//世代(深さ)を決める。親子はちょうど1段差になる世代深さ。
+	//父系で辿れる範囲を伝播させ、繋がっていない系統は代順で最初の天皇を
+	//直前の天皇の1段上にしてから伝播させる(系統の積み上げ)。
+	const by_number = new Map();
+	for (const p of person_map.values()) {
+		for (const r of p.reign_list) by_number.set(r.number, p);
+	}
+	const propagate = () => {
+		let changed = true;
+		for (let iter = 0; iter < 500 && changed; iter++) {
+			changed = false;
+			for (const p of person_map.values()) {
+				if (p.depth !== undefined) continue;
+				const par = layout_parent(p);
+				if (par !== null && par.depth !== undefined) { p.depth = par.depth + 1; changed = true; continue; }
+				const known = p.layout_children.filter(c => c.depth !== undefined);
+				if (known.length > 0) { p.depth = Math.min(...known.map(c => c.depth)) - 1; changed = true; }
+			}
+		}
+	};
+	const first = by_number.get(1);
+	if (first !== undefined) first.depth = 0;
+	propagate();
+	for (let n = 2; n <= 126; n++) {
+		const p = by_number.get(n);
+		if (p === undefined || p.depth !== undefined) continue;
+		const prev = by_number.get(n - 1);
+		p.depth = (prev !== undefined && prev.depth !== undefined) ? prev.depth + 1 : 0;
+		propagate();
+	}
+	//配偶者・母の縁で繋がる未播種の系統を、相手の深さから播種する
+	//(配偶者は同世代、母は子の1段下、母方の子は母の1段上)
+	let seeded = true;
+	for (let iter = 0; iter < 500 && seeded; iter++) {
+		seeded = false;
+		for (const p of person_map.values()) {
+			if (p.depth !== undefined) continue;
+			let d = undefined;
+			for (const qid of p.partner_ids) {
+				const q = person_map.get(qid);
+				if (q !== undefined && q.depth !== undefined) d = q.depth;
+			}
+			if (d === undefined && p.mother_id !== null && person_map.has(p.mother_id)) {
+				const m = person_map.get(p.mother_id);
+				if (m.depth !== undefined) d = m.depth + 1;
+			}
+			if (d === undefined) {
+				for (const c of p.children_all) {
+					if (c.depth !== undefined) { d = c.depth - 1; break; }
+				}
+			}
+			if (d !== undefined) { p.depth = d; seeded = true; }
+		}
+		propagate();
+	}
+	for (const p of person_map.values()) if (p.depth === undefined) p.depth = 0;
+
+	layout();
+	place_spouses(is_placeable, is_candidate);
+	min_depth = 0;
+	for (const p of person_map.values()) if (p.depth < min_depth) min_depth = p.depth;
+	draw();
+	focus_current();
+}
+
+//横方向の配置(部分木の幅を数える)
+const NODE_W = 104;
+const NODE_H = 62;
+const GAP_X = 18;
+const ROW_H = 86;
+let max_depth = 0;
+let min_depth = 0;
+
+function subtree_width(p) {
+	if (p.layout_children.length === 0) return 1;
+	let w = 0;
+	for (const c of p.layout_children) w += subtree_width(c);
+	return w;
+}
+
+function place(p, left_units) {
+	const w = subtree_width(p);
+	p.x = (left_units + w / 2) * (NODE_W + GAP_X);
+	if (p.depth > max_depth) max_depth = p.depth;
+	let cur = left_units;
+	for (const c of p.layout_children) {
+		place(c, cur);
+		cur += subtree_width(c);
+	}
+}
+
+function layout() {
+	let cur = 0;
+	for (const r of root_list) {
+		place(r, cur);
+		cur += subtree_width(r) + 1;
+	}
+}
+
+//配偶者をパートナーの右隣に置く。右側のノードを1枠分ずらして隙間を作る
+function place_spouses(is_placeable, is_candidate) {
+	const pairs = [];
+	for (const q of person_map.values()) {
+		if (!is_placeable(q)) continue;
+		const p = q.partner_ids.map(pid => person_map.get(pid)).find(x => x !== undefined && !is_candidate(x));
+		if (p === undefined) continue;
+		pairs.push([p, q]);
+	}
+	pairs.sort((a, b) => {
+		if (a[0].x !== b[0].x) return a[0].x - b[0].x;
+		return a[0].partner_ids.indexOf(a[1].id) - b[0].partner_ids.indexOf(b[1].id);
+	});
+	const last_x = new Map();
+	for (const [p, q] of pairs) {
+		const base = last_x.has(p.id) ? last_x.get(p.id) : p.x;
+		const shift = NODE_W + GAP_X;
+		for (const r of person_map.values()) {
+			if (r.x !== undefined && r.x > base) r.x += shift;
+		}
+		q.x = base + shift;
+		q.depth = p.depth;
+		last_x.set(p.id, q.x);
+	}
+}
+
+function draw() {
+	const svg = document.getElementById("stage");
+	const NS = "http://www.w3.org/2000/svg";
+	svg.innerHTML = "";
+	const vp = document.createElementNS(NS, "g");
+	vp.setAttribute("id", "viewport");
+	svg.appendChild(vp);
+
+	//親子リンク(子の親は FATHER、無ければ MOTHER)。上が子、下が親
+	const layout_parent = (p) => {
+		if (p.father_id !== null && person_map.has(p.father_id)) return person_map.get(p.father_id);
+		if (p.mother_id !== null && person_map.has(p.mother_id)) return person_map.get(p.mother_id);
+		return null;
+	};
+	for (const p of person_map.values()) {
+		const par = layout_parent(p);
+		if (par === null) continue;
+		const child_y = (max_depth - p.depth) * ROW_H;
+		const father_y = (max_depth - par.depth) * ROW_H;
+		const mid_y = (child_y + NODE_H + father_y) / 2;
+		const path = document.createElementNS(NS, "path");
+		path.setAttribute("class", "link");
+		path.setAttribute("d", "M " + p.x + " " + (child_y + NODE_H) + " V " + mid_y + " H " + par.x + " V " + father_y);
+		vp.appendChild(path);
+	}
+	//配偶者リンク(破線)
+	const seen_pairs = new Set();
+	for (const p of person_map.values()) {
+		for (const qid of p.partner_ids) {
+			const q = person_map.get(qid);
+			if (q === undefined || p.x === undefined || q.x === undefined) continue;
+			const key = p.id < qid ? p.id + "|" + qid : qid + "|" + p.id;
+			if (seen_pairs.has(key)) continue;
+			seen_pairs.add(key);
+			const y1 = (max_depth - p.depth) * ROW_H + NODE_H / 2;
+			const y2 = (max_depth - q.depth) * ROW_H + NODE_H / 2;
+			const line = document.createElementNS(NS, "line");
+			line.setAttribute("class", "plink");
+			line.setAttribute("x1", p.x);
+			line.setAttribute("y1", y1);
+			line.setAttribute("x2", q.x);
+			line.setAttribute("y2", y2);
+			vp.appendChild(line);
+		}
+	}
+	//ノード
+	for (const p of person_map.values()) {
+		if (p.x === undefined) continue;
+		const is_emperor = p.reign_list.length > 0;
+		const y = (max_depth - p.depth) * ROW_H;
+		const g = document.createElementNS(NS, "g");
+		g.setAttribute("class", "node" + (p.sex === "F" ? " female" : "") + (p.reign_list.some(r => r.to === null) ? " current" : ""));
+		g.setAttribute("transform", "translate(" + (p.x - NODE_W / 2) + "," + y + ")");
+		const rect = document.createElementNS(NS, "rect");
+		rect.setAttribute("width", NODE_W);
+		rect.setAttribute("height", NODE_H);
+		g.appendChild(rect);
+		const name_text = document.createElementNS(NS, "text");
+		name_text.setAttribute("class", "name");
+		name_text.setAttribute("x", NODE_W / 2);
+		name_text.setAttribute("y", 19);
+		name_text.textContent = is_emperor ? p.name + (p.id === "akihito" || p.id === "naruhito" ? "" : "天皇") : p.name;
+		g.appendChild(name_text);
+		const years_text = document.createElementNS(NS, "text");
+		years_text.setAttribute("class", "years");
+		years_text.setAttribute("x", NODE_W / 2);
+		years_text.setAttribute("y", 36);
+		if (is_emperor) {
+			const nums = p.reign_list.map(r => r.number).join("・");
+			const r0 = p.reign_list[0];
+			years_text.textContent = "第" + nums + "代 " + r0.from + " - " + (r0.to === null ? "現在" : r0.to);
+		} else {
+			const b = p.birth === null ? "" : year_label(p.birth);
+			const d = p.death === null ? "" : year_label(p.death);
+			years_text.textContent = (b === "" && d === "") ? "" : b + " - " + d;
+		}
+		g.appendChild(years_text);
+		if (is_emperor) {
+			const all_eras = [...new Set(p.reign_list.flatMap(r => r.eras))];
+			if (all_eras.length > 0) {
+				const era_text = document.createElementNS(NS, "text");
+				era_text.setAttribute("class", "era");
+				era_text.setAttribute("x", NODE_W / 2);
+				era_text.setAttribute("y", 53);
+				let label = "";
+				for (const e of all_eras) {
+					const cand = label === "" ? e : label + "・" + e;
+					if (cand.length > 10) { label += "…"; break; }
+					label = cand;
+				}
+				era_text.textContent = label;
+				g.appendChild(era_text);
+			}
+		}
+		g.addEventListener("click", (ev) => {
+			ev.stopPropagation();
+			if (down_pos !== null && Math.hypot(ev.clientX - down_pos.x, ev.clientY - down_pos.y) > 5) return;
+			show_detail(p);
+		});
+		vp.appendChild(g);
+	}
+	setup_pan_zoom(svg, vp);
+}
+
+let view = { x: 0, y: 0, k: 1 };
+let down_pos = null;
+function apply_view(vp) {
+	vp.setAttribute("transform", "translate(" + view.x + "," + view.y + ") scale(" + view.k + ")");
+}
+
+function fit_view() {
+	const vp = document.getElementById("viewport");
+	if (vp === null) return;
+	let max_x = 0;
+	for (const p of person_map.values()) if (p.x !== undefined && p.x > max_x) max_x = p.x;
+	const w = max_x + NODE_W;
+	const h = (max_depth - min_depth + 1) * ROW_H;
+	const sw = window.innerWidth;
+	const sh = window.innerHeight;
+	view.k = Math.min(sw / w, sh / h) * 0.98;
+	view.x = (sw - w * view.k) / 2 + (NODE_W / 2) * view.k;
+	view.y = (sh - h * view.k) / 2;
+	apply_view(vp);
+}
+
+function focus_person(p) {
+	const vp = document.getElementById("viewport");
+	if (vp === null) return;
+	view.k = 1;
+	view.x = window.innerWidth / 2 - p.x * view.k;
+	view.y = window.innerHeight / 2 - ((max_depth - p.depth) * ROW_H + NODE_H / 2) * view.k;
+	apply_view(vp);
+}
+
+function focus_current() {
+	for (const p of person_map.values()) {
+		if (p.reign_list.some((r) => r.to === null)) { focus_person(p); return; }
+	}
+}
+
+//(cx, cy) を中心に factor 倍へ拡大縮小する
+function zoom_by(factor, cx, cy) {
+	const vp = document.getElementById("viewport");
+	if (vp === null) return;
+	const nk = Math.min(3, Math.max(0.02, view.k * factor));
+	view.x = cx - (cx - view.x) * (nk / view.k);
+	view.y = cy - (cy - view.y) * (nk / view.k);
+	view.k = nk;
+	apply_view(vp);
+}
+
+function setup_pan_zoom(svg, vp) {
+	//押さえている指（ポインタ）を全部覚える。1本ならドラッグで移動、
+	//2本なら中心の移動でパン＋間隔の変化でピンチズーム
+	const pointers = new Map();
+	let pinch = null; //前回の2本指の {間隔, 中心x, 中心y}
+	svg.addEventListener("pointerdown", (ev) => {
+		if (pointers.size === 0) down_pos = { x: ev.clientX, y: ev.clientY };
+		pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+		if (pointers.size === 2) {
+			//2本目が触れた時点の間隔と中心をピンチの基準にする
+			const pts = [...pointers.values()];
+			pinch = {
+				d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+				x: (pts[0].x + pts[1].x) / 2,
+				y: (pts[0].y + pts[1].y) / 2
+			};
+		} else {
+			pinch = null;
+		}
+	});
+	window.addEventListener("pointermove", (ev) => {
+		if (!pointers.has(ev.pointerId)) return;
+		const prev = pointers.get(ev.pointerId);
+		const dx = ev.clientX - prev.x;
+		const dy = ev.clientY - prev.y;
+		pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+		if (pointers.size === 1) {
+			view.x += dx;
+			view.y += dy;
+			apply_view(vp);
+		} else if (pointers.size === 2) {
+			const pts = [...pointers.values()];
+			const cx = (pts[0].x + pts[1].x) / 2;
+			const cy = (pts[0].y + pts[1].y) / 2;
+			const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+			if (pinch !== null) {
+				view.x += cx - pinch.x;
+				view.y += cy - pinch.y;
+				if (pinch.d > 0 && d > 0) {
+					const f = d / pinch.d;
+					const nk = Math.min(3, Math.max(0.02, view.k * f));
+					view.x = cx - (cx - view.x) * (nk / view.k);
+					view.y = cy - (cy - view.y) * (nk / view.k);
+					view.k = nk;
+				}
+				apply_view(vp);
+			}
+			pinch = { d: d, x: cx, y: cy };
+		}
+	});
+	const release = (ev) => {
+		pointers.delete(ev.pointerId);
+		pinch = null;
+	};
+	window.addEventListener("pointerup", release);
+	window.addEventListener("pointercancel", release);
+	svg.addEventListener("wheel", (ev) => {
+		ev.preventDefault();
+		zoom_by(ev.deltaY < 0 ? 1.12 : 1 / 1.12, ev.clientX, ev.clientY);
+	}, { passive: false });
+}
+
+function show_detail(p) {
+	const box = document.getElementById("detail");
+	const is_emperor = p.reign_list.length > 0;
+	const father = p.father_id !== null && person_map.has(p.father_id) ? person_map.get(p.father_id) : null;
+	const mother = p.mother_id !== null && person_map.has(p.mother_id) ? person_map.get(p.mother_id) : null;
+	const partners = p.partner_ids.map(id => person_map.get(id)).filter(q => q !== undefined);
+	let html = "<BUTTON CLASS=\"close\" TYPE=\"button\" ONCLICK=\"document.getElementById('detail').style.display='none'\">×</BUTTON>";
+	html += "<H2>" + p.name + (is_emperor && p.id !== "akihito" && p.id !== "naruhito" ? "天皇" : "") + "</H2>";
+	if (p.reading) html += "<DIV CLASS=\"reading\">" + p.reading + "</DIV>";
+	html += "<TABLE>";
+	if (is_emperor) {
+		html += "<TR><TH>代</TH><TD>" + p.reign_list.map(r => "第" + r.number + "代").join("、") + "</TD></TR>";
+		for (const r of p.reign_list) {
+			html += "<TR><TH>在位</TH><TD>" + year_label(r.from) + " - " + (r.to === null ? "在位中" : year_label(r.to)) + "</TD></TR>";
+			if (r.eras.length > 0) html += "<TR><TH>元号</TH><TD>" + r.eras.join("、") + "</TD></TR>";
+		}
+	}
+	if (p.imina) html += "<TR><TH>諱</TH><TD>" + p.imina + "</TD></TR>";
+	if (p.wafu) html += "<TR><TH>和風諡号</TH><TD>" + p.wafu + "</TD></TR>";
+	html += "<TR><TH>生年</TH><TD>" + (p.birth === null ? "不詳" : year_label(p.birth)) + "</TD></TR>";
+	html += "<TR><TH>没年</TH><TD>" + (p.death === null ? (p.birth !== null && p.birth >= 1900 ? "存命中" : "不詳") : year_label(p.death)) + "</TD></TR>";
+	if (father !== null) html += "<TR><TH>父</TH><TD>" + father.name + "</TD></TR>";
+	if (mother !== null) html += "<TR><TH>母</TH><TD>" + mother.name + "</TD></TR>";
+	if (partners.length > 0) html += "<TR><TH>配偶者</TH><TD>" + partners.map(q => q.name).join("、") + "</TD></TR>";
+	if (p.children_all.length > 0) html += "<TR><TH>子</TH><TD>" + p.children_all.map(c => c.name).join("、") + "</TD></TR>";
+	if (p.note) html += "<TR><TH>備考</TH><TD>" + p.note + "</TD></TR>";
+	html += "</TABLE>";
+	box.innerHTML = html;
+	box.style.display = "block";
+}
+
+document.getElementById("fit").addEventListener("click", fit_view);
+document.getElementById("now").addEventListener("click", focus_current);
+const zin_button = document.getElementById("zin");
+if (zin_button !== null) zin_button.addEventListener("click", () => zoom_by(1.3, window.innerWidth / 2, window.innerHeight / 2));
+const zout_button = document.getElementById("zout");
+if (zout_button !== null) zout_button.addEventListener("click", () => zoom_by(1 / 1.3, window.innerWidth / 2, window.innerHeight / 2));
+load();
+</SCRIPT>
+</BODY>
+</HTML>
