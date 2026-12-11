@@ -57,6 +57,22 @@ require_once(__DIR__."/../../ruby.php");
 <HR>
 
 <DIV>
+	<H2><IMG SRC="/Asset/Haiku/png/32x32/Server_NFS_Idmapper.png" ALT="パレット"><?=ruby("相互", "そうご")?>リンク</H2>
+	<?php
+	$stmt = $sql->prepare("SELECT * FROM `BANAR`");
+	$stmt->execute();
+	$link_list = $stmt->fetchAll();
+	foreach ($link_list as $link) {
+		?>
+		<A HREF="<?=$link["URL"]?>" TARGET="_blank"><IMG HEIGHT="30" SRC="/Asset/banar/<?=$link["ID"]?>.jpg" ALT="<?=$link["NAME"]?>" TITLE="<?=$link["NAME"]?>"></A>
+		<?php
+	}
+	?>
+</DIV>
+
+<HR>
+
+<DIV>
 	<H2 TITLE="ただのIFRAMEなので無断転載ではないっす"><IMG SRC="/Asset/Haiku/png/32x32/App_ImageEditor.png" ALT="パレット"><?=ruby("好", "す")?>きなイラスト</H2>
 	<?php
 	$stmt = $sql->prepare("SELECT * FROM `FAVORITE_ILLUST_PIXIV` ORDER BY `ID` ASC LIMIT 10;");
