@@ -58,6 +58,10 @@ require_once(__DIR__."/../../ruby.php");
 
 <DIV>
 	<H2><IMG SRC="/Asset/Haiku/png/32x32/Server_NFS_Idmapper.png" ALT="パレット"><?=ruby("相互", "そうご")?>リンク</H2>
+	<DIV>
+		このサイトのバナーはこれ→<IMG SRC="/Asset/banar/self/v3.gif">
+	</DIV>
+	<BR>
 	<?php
 	$stmt = $sql->prepare("SELECT * FROM `BANAR`");
 	$stmt->execute();
